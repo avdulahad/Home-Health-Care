@@ -46,6 +46,7 @@ export default function AuthScreen() {
         alt="" aria-hidden
         className="absolute inset-0 w-full h-full object-cover" />
       <div className="absolute inset-0 bg-gradient-to-br from-slate-900/80 via-teal-900/70 to-slate-900/85" />
+      <RoboDoctor />
       <div className="relative w-full max-w-md py-10">
         <div className="text-center mb-8">
           <span className="inline-flex w-14 h-14 rounded-2xl bg-teal-600 items-center justify-center mb-4 shadow-lg">
@@ -98,6 +99,61 @@ export default function AuthScreen() {
             </button>
           </form>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function RoboDoctor() {
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-6 flex justify-center sm:justify-start sm:pl-[12%]">
+      <div className="robo-doctor relative w-44 sm:w-56">
+        <svg viewBox="0 0 160 170" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-2xl">
+          {/* antenna */}
+          <line x1="80" y1="8" x2="80" y2="24" stroke="#7bcfce" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="80" cy="7" r="5" fill="#49b5b5">
+            <animate attributeName="opacity" values="1;0.35;1" dur="1.4s" repeatCount="indefinite" />
+          </circle>
+          {/* head */}
+          <rect x="42" y="24" width="76" height="56" rx="18" fill="#0f3d42" stroke="#49b5b5" strokeWidth="3" />
+          {/* eyes */}
+          <g>
+            <circle cx="66" cy="52" r="7" fill="#5eead4" className="robo-eye" />
+            <circle cx="94" cy="52" r="7" fill="#5eead4" className="robo-eye" />
+          </g>
+          {/* smile */}
+          <path d="M68 66 q12 8 24 0" stroke="#5eead4" strokeWidth="3" strokeLinecap="round" fill="none" />
+          {/* body */}
+          <rect x="50" y="84" width="60" height="50" rx="14" fill="#116466" stroke="#49b5b5" strokeWidth="3" />
+          {/* chest screen with heartbeat */}
+          <rect x="62" y="94" width="36" height="26" rx="6" fill="#062d31" />
+          <path d="M66 107 h6 l3-6 4 12 3-6 h8" stroke="#5eead4" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none">
+            <animate attributeName="opacity" values="1;0.4;1" dur="1.2s" repeatCount="indefinite" />
+          </path>
+          {/* heart */}
+          <g className="robo-heart" transform-origin="132 96">
+            <path d="M132 92 c-2.5-3-7-2.5-7 1.2 0 2.8 4 5.6 7 7.8 3-2.2 7-5 7-7.8 0-3.7-4.5-4.2-7-1.2z" fill="#fb7185" />
+          </g>
+          {/* left arm */}
+          <rect x="30" y="90" width="16" height="34" rx="8" fill="#0f3d42" stroke="#49b5b5" strokeWidth="2.5" />
+          {/* waving arm */}
+          <g className="robo-arm" transform-origin="112 92">
+            <rect x="106" y="88" width="14" height="32" rx="7" fill="#0f3d42" stroke="#49b5b5" strokeWidth="2.5" />
+            <circle cx="113" cy="84" r="8" fill="#49b5b5" />
+          </g>
+          {/* legs */}
+          <rect x="58" y="136" width="16" height="22" rx="8" fill="#0f3d42" stroke="#49b5b5" strokeWidth="2.5" />
+          <rect x="86" y="136" width="16" height="22" rx="8" fill="#0f3d42" stroke="#49b5b5" strokeWidth="2.5" />
+          <rect x="52" y="156" width="26" height="8" rx="4" fill="#116466" />
+          <rect x="82" y="156" width="26" height="8" rx="4" fill="#116466" />
+        </svg>
+        {/* floating care sparks */}
+        <span className="robo-spark absolute right-6 top-2 text-teal-300 text-lg">+</span>
+        <span className="robo-spark absolute right-0 top-10 text-teal-200 text-sm">+</span>
+        <span className="robo-spark absolute right-12 top-16 text-teal-400 text-xs">+</span>
+        <p className="mt-1 text-center text-xs font-medium text-teal-200/90 drop-shadow sm:text-left">
+          Hi! Robo-Care here — sign in and I&apos;ll match you with the right nurse.
+        </p>
       </div>
     </div>
   );

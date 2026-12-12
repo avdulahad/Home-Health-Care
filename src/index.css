@@ -35,6 +35,10 @@
   }
 }
 
+body {
+  background-color: #eefafa;
+}
+
 html.dark {
   color-scheme: dark;
 }
@@ -84,3 +88,59 @@ html.dark .btn-ghost:hover {
   background: #105255;
   color: #fff;
 }
+
+/* Robo doctor (sign-in screen) */
+@keyframes robo-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+@keyframes robo-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.08); }
+}
+@keyframes robo-wave {
+  0%, 55%, 100% { transform: rotate(8deg); }
+  15%, 35% { transform: rotate(78deg); }
+  25% { transform: rotate(40deg); }
+}
+@keyframes robo-heartbeat {
+  0%, 100% { transform: scale(1); }
+  12% { transform: scale(1.25); }
+  24% { transform: scale(1); }
+  36% { transform: scale(1.18); }
+}
+@keyframes robo-spark {
+  0% { opacity: 0; transform: translateY(0) scale(0.6); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-26px) scale(1.1); }
+}
+
+.robo-doctor {
+  animation: robo-float 4.5s ease-in-out infinite;
+}
+
+.robo-doctor:hover .robo-arm {
+  animation-duration: 0.7s;
+}
+
+.robo-eye {
+  transform-origin: center;
+  animation: robo-blink 4.2s ease-in-out infinite;
+}
+
+.robo-arm {
+  transform-origin: 12px 14px;
+  animation: robo-wave 2.6s ease-in-out infinite;
+}
+
+.robo-heart {
+  transform-origin: center;
+  animation: robo-heartbeat 1.6s ease-in-out infinite;
+}
+
+.robo-spark {
+  animation: robo-spark 2.2s ease-out infinite;
+}
+
+.robo-spark:nth-child(2) { animation-delay: 0.7s; }
+.robo-spark:nth-child(3) { animation-delay: 1.4s; }

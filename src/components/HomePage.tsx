@@ -24,6 +24,24 @@ const SLIDES = [
   },
 ];
 
+function AnimatedMetricValue({ target, suffix }: { target: number; suffix: string }) {
+  const [value, setValue] = useState(0);
+
+  useEffect(() => {
+    let frame = 0;
+    const started = performance.now();
+    const animate = (now: number) => {
+      const progress = Math.min((now - started) / 900, 1);
+      setValue(Math.round(target * (1 - Math.pow(1 - progress, 3))));
+      if (progress < 1) frame = requestAnimationFrame(animate);
+    };
+    frame = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frame);
+  }, [target]);
+
+  return <>{value}{suffix}</>;
+}
+
 export default function HomePage({ onNavigate }: { onNavigate: (tab: 'patient' | 'mybookings' | 'admin' | 'about') => void }) {
   const [slide, setSlide] = useState(0);
   const [showEmergency, setShowEmergency] = useState(false);
@@ -38,6 +56,19 @@ export default function HomePage({ onNavigate }: { onNavigate: (tab: 'patient' |
   const prev = useCallback(() => setSlide((s) => (s - 1 + SLIDES.length) % SLIDES.length), []);
 
   useEffect(() => {
+    SLIDES.slice(1).forEach(({ src }) => {
+      const image = new Image();
+      image.decoding = 'async';
+      image.src = src;
+    });
+  }, []);
+
+  useEffect(() => {
+    SLIDES.forEach(({ src }) => {
+      const image = new Image();
+      image.decoding = 'async';
+      image.src = src;
+    });
     const t = setInterval(next, 5000);
     return () => clearInterval(t);
   }, [next]);
@@ -71,9 +102,9 @@ export default function HomePage({ onNavigate }: { onNavigate: (tab: 'patient' |
   ];
 
   const metrics = [
-    { value: '8+', label: 'Nurses on the team', detail: 'Qualified people ready to bring care home.', icon: UsersRound },
-    { value: '12', label: 'Partner institutions', detail: 'Care teams connected through one calmer workflow.', icon: Building2 },
-    { value: '240+', label: 'Patients supported', detail: 'Visits coordinated with dignity and attention.', icon: HeartHandshake },
+    { target: 8, suffix: '+', label: 'Nurses on the team', detail: 'Qualified people ready to bring care home.', icon: UsersRound },
+    { target: 12, suffix: '', label: 'Partner institutions', detail: 'Care teams connected through one calmer workflow.', icon: Building2 },
+    { target: 240, suffix: '+', label: 'Patients supported', detail: 'Visits coordinated with dignity and attention.', icon: HeartHandshake },
   ];
 
   return (
@@ -81,7 +112,7 @@ export default function HomePage({ onNavigate }: { onNavigate: (tab: 'patient' |
       {/* slider */}
       <section className="relative rounded-3xl overflow-hidden h-72 sm:h-96 group">
         {SLIDES.map((s, i) => (
-          <img key={s.src} src={s.src} alt={s.caption}
+          <img key={s.src} src={s.src} alt={s.caption} loading={i === 0 ? 'eager' : 'lazy'} decoding="async"
             className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${i === slide ? 'opacity-100' : 'opacity-0'}`} />
         ))}
         <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent" />
@@ -123,14 +154,14 @@ export default function HomePage({ onNavigate }: { onNavigate: (tab: 'patient' |
 
       {/* impact metrics */}
       <section className="grid gap-4 md:grid-cols-3">
-        {metrics.map(({ value, label, detail, icon: Icon }, index) => (
+        {metrics.map(({ target, suffix, label, detail, icon: Icon }, index) => (
           <button key={label} type="button" onClick={() => setActiveMetric(index)}
             className={`rounded-2xl border p-5 text-left transition-all hover:-translate-y-0.5 ${activeMetric === index ? 'border-teal-300 bg-teal-50 shadow-sm' : 'border-slate-200 bg-white hover:border-teal-200'}`}>
             <span className="flex items-center justify-between">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-deep-teal-100 text-deep-teal-800"><Icon className="h-5 w-5" /></span>
               <BookOpen className="h-4 w-4 text-teal-300" />
             </span>
-            <span className="mt-5 block text-3xl font-semibold text-deep-teal-900">{value}</span>
+            <span className="mt-5 block text-3xl font-semibold text-deep-teal-900"><AnimatedMetricValue target={target} suffix={suffix} /></span>
             <span className="mt-1 block text-sm font-semibold text-slate-900">{label}</span>
             {activeMetric === index && <span className="mt-2 block text-xs leading-5 text-slate-500">{detail}</span>}
           </button>

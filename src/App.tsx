@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   HeartPulse, LayoutDashboard, CalendarPlus, CalendarCheck, LogOut, Loader2, ShieldCheck, Home, Info, Moon, Sun,
+  Stethoscope, X, Phone, Mail, MessageCircle,
 } from 'lucide-react';
 import type { Session } from '@supabase/supabase-js';
 import HomePage from '@/components/HomePage';
@@ -22,6 +23,7 @@ export default function App() {
   const [nurses, setNurses] = useState<Nurse[]>([]);
   const [isDoctor, setIsDoctor] = useState(false);
   const [showDoctorGate, setShowDoctorGate] = useState(false);
+  const [showContact, setShowContact] = useState(false);
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem('caresync-theme') === 'dark');
 
   useEffect(() => {
@@ -66,7 +68,7 @@ export default function App() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+      <div className="min-h-screen bg-[#eefafa] flex items-center justify-center">
         <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
       </div>
     );
@@ -79,7 +81,7 @@ export default function App() {
   const email = session.user.email ?? 'Patient';
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-deep-teal-950 dark:text-teal-50">
+    <div className="min-h-screen bg-[#eefafa] text-slate-900 transition-colors dark:bg-deep-teal-950 dark:text-teal-50">
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-teal-900 dark:bg-deep-teal-950/90">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -166,6 +168,53 @@ export default function App() {
           </>
         )}
       </main>
+
+      <button
+        onClick={() => setShowContact(true)}
+        title="Contact the doctor"
+        className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-2xl bg-teal-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-teal-600/30 transition-all hover:-translate-y-0.5 hover:bg-teal-700 hover:shadow-xl hover:shadow-teal-600/40"
+      >
+        <Stethoscope className="w-5 h-5" />
+        <span className="hidden sm:inline">Contact the doctor</span>
+      </button>
+
+      {showContact && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-4 sm:items-center"
+          onClick={() => setShowContact(false)}
+        >
+          <div className="w-full max-w-sm card" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
+                <Stethoscope className="w-5 h-5 text-teal-600" /> Contact the doctor
+              </h3>
+              <button onClick={() => setShowContact(false)} className="text-slate-400 hover:text-slate-600" aria-label="Close">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <p className="text-sm text-slate-500 mb-4">
+              Reach your care doctor directly for anything urgent that can't wait for your next visit.
+            </p>
+            <div className="space-y-2">
+              <a href="tel:+15550142088" className="flex items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-800 transition-colors hover:border-teal-300 hover:bg-teal-50">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-100 text-teal-700"><Phone className="w-4 h-4" /></span>
+                <span>Call the clinic<span className="block text-xs font-normal text-slate-500">+1 (555) 014-2088</span></span>
+              </a>
+              <a href="mailto:doctor@caresync.health" className="flex items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-800 transition-colors hover:border-teal-300 hover:bg-teal-50">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-100 text-teal-700"><Mail className="w-4 h-4" /></span>
+                <span>Email the doctor<span className="block text-xs font-normal text-slate-500">doctor@caresync.health</span></span>
+              </a>
+              <a href="https://wa.me/15550142088" target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-800 transition-colors hover:border-teal-300 hover:bg-teal-50">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-100 text-teal-700"><MessageCircle className="w-4 h-4" /></span>
+                <span>Message on WhatsApp<span className="block text-xs font-normal text-slate-500">Replies within the hour</span></span>
+              </a>
+            </div>
+            <p className="mt-4 text-xs text-slate-400">
+              For life-threatening emergencies, call 911 or use the Emergency button on the home page.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
