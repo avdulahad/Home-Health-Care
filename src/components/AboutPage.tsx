@@ -66,16 +66,16 @@ export default function AboutPage() {
                   key={title}
                   type="button"
                   onClick={() => setActivePrinciple(index)}
-                  className={`w-full rounded-2xl border p-4 text-left transition-all ${active ? 'border-teal-300 bg-teal-50' : 'border-slate-100 hover:border-teal-200 hover:bg-slate-50'}`}
+                  className={`w-full rounded-2xl border p-4 text-left transition-all ${active ? 'border-teal-300 bg-teal-50 dark:border-teal-400 dark:bg-deep-teal-800' : 'border-slate-100 hover:border-teal-200 hover:bg-slate-50 dark:border-teal-800 dark:hover:border-teal-400 dark:hover:bg-deep-teal-800'}`}
                 >
                   <span className="flex items-center gap-3">
-                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${active ? 'bg-teal-600 text-white' : 'bg-teal-50 text-teal-700'}`}>
+                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${active ? 'bg-teal-600 text-white' : 'bg-teal-50 text-teal-700 dark:bg-teal-700 dark:text-teal-50'}`}>
                       <Icon className="h-5 w-5" />
                     </span>
-                    <span className="flex-1 font-semibold text-slate-900">{title}</span>
-                    <ArrowRight className={`h-4 w-4 transition-transform ${active ? 'translate-x-1 text-teal-600' : 'text-slate-300'}`} />
+                    <span className="flex-1 font-semibold text-slate-900 dark:text-teal-50">{title}</span>
+                    <ArrowRight className={`h-4 w-4 transition-transform ${active ? 'translate-x-1 text-teal-600 dark:text-teal-200' : 'text-slate-300 dark:text-teal-300'}`} />
                   </span>
-                  {active && <span className="mt-3 block pl-[52px] text-sm leading-6 text-slate-600">{text}</span>}
+                  {active && <span className="mt-3 block pl-[52px] text-sm leading-6 text-slate-600 dark:text-teal-100">{text}</span>}
                 </button>
               );
             })}
