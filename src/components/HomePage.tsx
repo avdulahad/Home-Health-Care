@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   HeartPulse, CalendarPlus, CalendarCheck, LayoutDashboard, Megaphone, Siren, ChevronLeft, ChevronRight,
-  Loader2, CheckCircle2, AlertTriangle, Info,
+  Loader2, CheckCircle2, AlertTriangle, Info, UsersRound, Building2, HeartHandshake, BookOpen,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
@@ -24,7 +24,7 @@ const SLIDES = [
   },
 ];
 
-export default function HomePage({ onNavigate }: { onNavigate: (tab: 'patient' | 'mybookings' | 'admin') => void }) {
+export default function HomePage({ onNavigate }: { onNavigate: (tab: 'patient' | 'mybookings' | 'admin' | 'about') => void }) {
   const [slide, setSlide] = useState(0);
   const [showEmergency, setShowEmergency] = useState(false);
   const [emergencyMsg, setEmergencyMsg] = useState('');
@@ -32,6 +32,7 @@ export default function HomePage({ onNavigate }: { onNavigate: (tab: 'patient' |
   const [sending, setSending] = useState(false);
   const [emergencyResult, setEmergencyResult] = useState<{ ok: boolean; text: string } | null>(null);
   const [announcements, setAnnouncements] = useState<{ id: string; title: string; body: string }[]>([]);
+  const [activeMetric, setActiveMetric] = useState(0);
 
   const next = useCallback(() => setSlide((s) => (s + 1) % SLIDES.length), []);
   const prev = useCallback(() => setSlide((s) => (s - 1 + SLIDES.length) % SLIDES.length), []);
@@ -66,6 +67,13 @@ export default function HomePage({ onNavigate }: { onNavigate: (tab: 'patient' |
     { key: 'patient' as const, label: 'Book a visit', icon: CalendarPlus, cls: 'bg-teal-600 hover:bg-teal-700 text-white' },
     { key: 'mybookings' as const, label: 'My Bookings', icon: CalendarCheck, cls: 'bg-white hover:bg-slate-50 text-slate-800 border border-slate-200' },
     { key: 'admin' as const, label: 'Admin', icon: LayoutDashboard, cls: 'bg-white hover:bg-slate-50 text-slate-800 border border-slate-200' },
+    { key: 'about' as const, label: 'Our mission', icon: HeartHandshake, cls: 'bg-white hover:bg-slate-50 text-slate-800 border border-slate-200' },
+  ];
+
+  const metrics = [
+    { value: '8+', label: 'Nurses on the team', detail: 'Qualified people ready to bring care home.', icon: UsersRound },
+    { value: '12', label: 'Partner institutions', detail: 'Care teams connected through one calmer workflow.', icon: Building2 },
+    { value: '240+', label: 'Patients supported', detail: 'Visits coordinated with dignity and attention.', icon: HeartHandshake },
   ];
 
   return (
@@ -103,7 +111,8 @@ export default function HomePage({ onNavigate }: { onNavigate: (tab: 'patient' |
       </section>
 
       {/* quick links */}
-      <section className="grid sm:grid-cols-3 gap-4">
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+
         {quickLinks.map(({ key, label, icon: Icon, cls }) => (
           <button key={key} onClick={() => onNavigate(key)}
             className={`flex items-center justify-center gap-2 rounded-2xl px-6 py-4 font-semibold shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${cls}`}>
@@ -112,8 +121,24 @@ export default function HomePage({ onNavigate }: { onNavigate: (tab: 'patient' |
         ))}
       </section>
 
+      {/* impact metrics */}
+      <section className="grid gap-4 md:grid-cols-3">
+        {metrics.map(({ value, label, detail, icon: Icon }, index) => (
+          <button key={label} type="button" onClick={() => setActiveMetric(index)}
+            className={`rounded-2xl border p-5 text-left transition-all hover:-translate-y-0.5 ${activeMetric === index ? 'border-teal-300 bg-teal-50 shadow-sm' : 'border-slate-200 bg-white hover:border-teal-200'}`}>
+            <span className="flex items-center justify-between">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-deep-teal-100 text-deep-teal-800"><Icon className="h-5 w-5" /></span>
+              <BookOpen className="h-4 w-4 text-teal-300" />
+            </span>
+            <span className="mt-5 block text-3xl font-semibold text-deep-teal-900">{value}</span>
+            <span className="mt-1 block text-sm font-semibold text-slate-900">{label}</span>
+            {activeMetric === index && <span className="mt-2 block text-xs leading-5 text-slate-500">{detail}</span>}
+          </button>
+        ))}
+      </section>
+
       {/* emergency + announcements */}
-      <section className="grid sm:grid-cols-2 gap-4">
+      <section className="grid gap-4 sm:grid-cols-2">
         <button onClick={() => { setShowEmergency(true); setEmergencyResult(null); }}
           className="flex items-center gap-4 rounded-2xl border-2 border-red-200 bg-red-50 px-6 py-5 text-left transition-all hover:-translate-y-0.5 hover:shadow-md">
           <span className="w-12 h-12 rounded-2xl bg-red-600 flex items-center justify-center shrink-0 animate-pulse">

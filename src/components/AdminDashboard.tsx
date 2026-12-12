@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Loader2, RefreshCw, Users, CalendarClock, ShieldCheck, ClipboardList,
-  AlertTriangle, CheckCircle2, XCircle, UserCheck, Ban, Repeat, MapPin,
+  AlertTriangle, CheckCircle2, XCircle, UserCheck, Ban, Repeat, MapPin, Settings2,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { formatDate, formatTime, todayStr } from '@/lib/format';
@@ -53,6 +53,7 @@ export default function AdminDashboard({ nurses }: { nurses: Nurse[] }) {
   const [audit, setAudit] = useState<AuditEntry[]>([]);
   const [actionMsg, setActionMsg] = useState<ActionResult | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [activePanel, setActivePanel] = useState<'availability' | 'requests' | 'schedule' | 'nurses' | 'care' | 'activity'>('availability');
 
   // reschedule modal state
   const [reschedule, setReschedule] = useState<{ req: BookingRequest } | null>(null);
@@ -157,8 +158,36 @@ export default function AdminDashboard({ nurses }: { nurses: Nurse[] }) {
         </div>
       )}
 
+      <section className="card border-teal-100 bg-gradient-to-br from-white to-teal-50/50">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <p className="eyebrow">Doctor workspace</p>
+            <h1 className="mt-1 text-2xl font-semibold text-slate-900">Care operations</h1>
+            <p className="mt-1 text-sm text-slate-500">Choose a workspace below to keep today’s decisions focused.</p>
+          </div>
+          <Settings2 className="h-6 w-6 text-teal-600" />
+        </div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+          {[
+            ['availability', 'Availability', Users],
+            ['requests', 'Requests', ClipboardList],
+            ['schedule', 'Schedule', CalendarClock],
+            ['nurses', 'Nurse team', Users],
+            ['care', 'Care plans', ShieldCheck],
+            ['activity', 'Activity', ShieldCheck],
+          ].map(([key, label, Icon]) => (
+            <button key={key as string} type="button" onClick={() => setActivePanel(key as typeof activePanel)}
+              className={`rounded-xl border px-3 py-3 text-left transition-all ${activePanel === key ? 'border-teal-500 bg-teal-600 text-white shadow-sm' : 'border-slate-200 bg-white text-slate-700 hover:border-teal-300 hover:bg-teal-50'}`}>
+              <Icon className="mb-2 h-4 w-4" />
+              <span className="block text-xs font-semibold sm:text-sm">{label as string}</span>
+              {key === 'requests' && <span className="mt-1 block text-[11px] opacity-75">{pending.length} pending</span>}
+            </button>
+          ))}
+        </div>
+      </section>
+
       {/* nurse availability board */}
-      <section className="card">
+      {activePanel === 'availability' && <section className="card">
         <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900 mb-4">
           <Users className="w-5 h-5 text-teal-600" /> Nurse availability
           <span className="text-sm font-normal text-slate-500">
@@ -182,10 +211,10 @@ export default function AdminDashboard({ nurses }: { nurses: Nurse[] }) {
             ))}
           </div>
         )}
-      </section>
+      </section>}
 
       {/* booking requests */}
-      <section className="card">
+      {activePanel === 'requests' && <section className="card">
         <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900 mb-4">
           <ClipboardList className="w-5 h-5 text-teal-600" /> Booking requests
         </h2>
@@ -270,10 +299,10 @@ export default function AdminDashboard({ nurses }: { nurses: Nurse[] }) {
             );
           })}
         </div>
-      </section>
+      </section>}
 
       {/* day schedule */}
-      <section className="card">
+      {activePanel === 'schedule' && <section className="card">
         <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900 mb-4">
           <CalendarClock className="w-5 h-5 text-teal-600" /> Schedule for {formatDate(date)}
         </h2>
@@ -307,16 +336,16 @@ export default function AdminDashboard({ nurses }: { nurses: Nurse[] }) {
             ))}
           </div>
         )}
-      </section>
+      </section>}
 
       {/* nurse team management */}
-      <NurseManager />
+      {activePanel === 'nurses' && <NurseManager />}
 
       {/* medications */}
-      <MedicationManager />
+      {activePanel === 'care' && <MedicationManager />}
 
       {/* audit log */}
-      <section className="card">
+      {activePanel === 'activity' && <section className="card">
         <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900 mb-4">
           <ShieldCheck className="w-5 h-5 text-teal-600" /> Recent admin activity
         </h2>
@@ -336,7 +365,7 @@ export default function AdminDashboard({ nurses }: { nurses: Nurse[] }) {
             ))}
           </ul>
         )}
-      </section>
+      </section>}
 
       {/* reschedule modal */}
       {reschedule && (
