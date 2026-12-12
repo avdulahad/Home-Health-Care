@@ -103,13 +103,6 @@ export default function App() {
                 <Home className="w-4 h-4" /> Home
               </button>
               <button
-                onClick={() => { setTab('about'); setShowDoctorGate(false); }}
-                className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-all ${
-                  tab === 'about' && !showDoctorGate ? 'bg-white text-slate-900 shadow-sm dark:bg-teal-800 dark:text-white' : 'text-slate-500 hover:text-slate-700 dark:text-teal-200 dark:hover:text-white'
-                }`}>
-                <Info className="w-4 h-4" /> About
-              </button>
-              <button
                 onClick={() => { setTab('patient'); setShowDoctorGate(false); }}
                 className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-all ${
                   tab === 'patient' && !showDoctorGate ? 'bg-white text-slate-900 shadow-sm dark:bg-teal-800 dark:text-white' : 'text-slate-500 hover:text-slate-700 dark:text-teal-200 dark:hover:text-white'
@@ -130,6 +123,13 @@ export default function App() {
                 }`}>
                 <LayoutDashboard className="w-4 h-4" /> Admin
                 {isDoctor && <ShieldCheck className="w-3.5 h-3.5 text-teal-600" />}
+              </button>
+              <button
+                onClick={() => { setTab('about'); setShowDoctorGate(false); }}
+                className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-all ${
+                  tab === 'about' && !showDoctorGate ? 'bg-white text-slate-900 shadow-sm dark:bg-teal-800 dark:text-white' : 'text-slate-500 hover:text-slate-700 dark:text-teal-200 dark:hover:text-white'
+                }`}>
+                <Info className="w-4 h-4" /> About
               </button>
             </nav>
             <button onClick={() => setDarkMode((value) => !value)} title={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
