@@ -41,17 +41,21 @@ export default function AuthScreen() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen relative flex items-center justify-center px-4 overflow-hidden">
+      <img src="https://images.pexels.com/photos/7345460/pexels-photo-7345460.jpeg?auto=compress&cs=tinysrgb&w=1600"
+        alt="" aria-hidden
+        className="absolute inset-0 w-full h-full object-cover" />
+      <div className="absolute inset-0 bg-gradient-to-br from-slate-900/80 via-teal-900/70 to-slate-900/85" />
+      <div className="relative w-full max-w-md py-10">
         <div className="text-center mb-8">
-          <span className="inline-flex w-14 h-14 rounded-2xl bg-teal-600 items-center justify-center mb-4">
+          <span className="inline-flex w-14 h-14 rounded-2xl bg-teal-600 items-center justify-center mb-4 shadow-lg">
             <HeartPulse className="w-8 h-8 text-white" />
           </span>
-          <h1 className="text-2xl font-semibold text-slate-900">Welcome to CareSync</h1>
-          <p className="text-sm text-slate-500 mt-1">Sign in to see your bookings and medications</p>
+          <h1 className="text-2xl font-semibold text-white drop-shadow">Welcome to CareSync</h1>
+          <p className="text-sm text-teal-100/90 mt-1">Sign in to see your bookings and medications</p>
         </div>
 
-        <div className="card">
+        <div className="card shadow-2xl">
           <div className="flex rounded-xl bg-slate-100 p-1 mb-6">
             <button type="button" onClick={() => { setMode('signin'); setError(null); }}
               className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg py-2 text-sm font-medium transition-all ${

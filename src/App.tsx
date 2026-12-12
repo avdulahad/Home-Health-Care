@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import {
-  HeartPulse, LayoutDashboard, CalendarPlus, CalendarCheck, LogOut, Loader2, ShieldCheck,
+  HeartPulse, LayoutDashboard, CalendarPlus, CalendarCheck, LogOut, Loader2, ShieldCheck, Home,
 } from 'lucide-react';
 import type { Session } from '@supabase/supabase-js';
+import HomePage from '@/components/HomePage';
 import PatientBooking from '@/components/PatientBooking';
 import AdminDashboard from '@/components/AdminDashboard';
 import MyBookings from '@/components/MyBookings';
@@ -11,12 +12,12 @@ import DoctorGate from '@/components/DoctorGate';
 import { supabase } from '@/lib/supabase';
 import type { Nurse } from '@/lib/types';
 
-type Tab = 'patient' | 'mybookings' | 'admin';
+type Tab = 'home' | 'patient' | 'mybookings' | 'admin';
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [authReady, setAuthReady] = useState(false);
-  const [tab, setTab] = useState<Tab>('patient');
+  const [tab, setTab] = useState<Tab>('home');
   const [nurses, setNurses] = useState<Nurse[]>([]);
   const [isDoctor, setIsDoctor] = useState(false);
   const [showDoctorGate, setShowDoctorGate] = useState(false);
@@ -47,7 +48,7 @@ export default function App() {
 
   async function signOut() {
     await supabase.auth.signOut();
-    setTab('patient');
+    setTab('home');
     setShowDoctorGate(false);
   }
 
@@ -85,6 +86,13 @@ export default function App() {
           </div>
           <div className="flex items-center gap-3">
             <nav className="flex rounded-xl bg-slate-100 p-1">
+              <button
+                onClick={() => { setTab('home'); setShowDoctorGate(false); }}
+                className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-all ${
+                  tab === 'home' && !showDoctorGate ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                }`}>
+                <Home className="w-4 h-4" /> Home
+              </button>
               <button
                 onClick={() => { setTab('patient'); setShowDoctorGate(false); }}
                 className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-all ${
@@ -125,6 +133,14 @@ export default function App() {
           />
         ) : (
           <>
+            {tab === 'home' && (
+              <HomePage
+                onNavigate={(t) => {
+                  if (t === 'admin' && !isDoctor) { setShowDoctorGate(true); return; }
+                  setTab(t);
+                }}
+              />
+            )}
             {tab === 'patient' && <PatientBooking nurses={nurses} userEmail={email} />}
             {tab === 'mybookings' && <MyBookings userId={session.user.id} />}
             {tab === 'admin' && isDoctor && <AdminDashboard nurses={nurses} />}

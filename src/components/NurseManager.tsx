@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  Users, Plus, Trash2, Loader2, AlertTriangle, X, Power, Clock, Stethoscope,
+  Users, Plus, Trash2, Loader2, AlertTriangle, X, Power, Clock, Stethoscope, GripVertical,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import type { Nurse, Service } from '@/lib/types';
@@ -28,6 +28,22 @@ export default function NurseManager() {
   const [newDay, setNewDay] = useState('1');
   const [newStart, setNewStart] = useState('09:00');
   const [newEnd, setNewEnd] = useState('17:00');
+
+  // drag-to-reorder nurse list
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [overIndex, setOverIndex] = useState<number | null>(null);
+
+  function handleDrop(targetIndex: number) {
+    if (dragIndex === null || dragIndex === targetIndex) { setDragIndex(null); setOverIndex(null); return; }
+    setNurses((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(dragIndex, 1);
+      next.splice(targetIndex, 0, moved);
+      return next;
+    });
+    setDragIndex(null);
+    setOverIndex(null);
+  }
 
   async function load() {
     const [nurseRes, svcRes, qualRes, schedRes] = await Promise.all([
@@ -200,26 +216,40 @@ export default function NurseManager() {
         )}
 
         <div className="space-y-2">
-          {nurses.map((n) => {
+          {nurses.map((n, idx) => {
             const isOpen = expanded === n.id;
             const nurseQuals = quals[n.id] ?? [];
             const nurseSched = (schedules[n.id] ?? []).sort((a, b) => a.weekday - b.weekday);
             return (
-              <div key={n.id} className={`rounded-xl border transition-colors ${isOpen ? 'border-teal-300 bg-teal-50/30' : 'border-slate-200'}`}>
-                <button type="button" onClick={() => setExpanded(isOpen ? null : n.id)}
-                  className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left">
-                  <div>
-                    <p className={`font-medium ${n.active ? 'text-slate-900' : 'text-slate-400'}`}>
-                      {n.full_name}
-                      {!n.active && <span className="ml-2 text-xs font-normal uppercase tracking-wide">inactive</span>}
-                      {n.active && !n.on_duty && <span className="ml-2 text-xs font-normal uppercase tracking-wide text-amber-600">off duty</span>}
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      {nurseQuals.length} service{nurseQuals.length !== 1 ? 's' : ''} · {nurseSched.length} shift{nurseSched.length !== 1 ? 's' : ''}/week
-                    </p>
-                  </div>
-                  <span className="text-xs text-slate-400">{isOpen ? 'Close' : 'Manage'}</span>
-                </button>
+              <div key={n.id}
+                draggable
+                onDragStart={() => setDragIndex(idx)}
+                onDragOver={(e) => { e.preventDefault(); setOverIndex(idx); }}
+                onDragLeave={() => setOverIndex((o) => (o === idx ? null : o))}
+                onDrop={() => handleDrop(idx)}
+                onDragEnd={() => { setDragIndex(null); setOverIndex(null); }}
+                className={`rounded-xl border transition-colors ${
+                  dragIndex === idx ? 'opacity-40' : overIndex === idx ? 'border-teal-500 ring-2 ring-teal-500/20' : ''
+                } ${isOpen ? 'border-teal-300 bg-teal-50/30' : 'border-slate-200'}`}>
+                <div className="flex items-center">
+                  <span className="pl-3 pr-1 text-slate-300 cursor-grab active:cursor-grabbing touch-none" title="Drag to reorder">
+                    <GripVertical className="w-4 h-4" />
+                  </span>
+                  <button type="button" onClick={() => setExpanded(isOpen ? null : n.id)}
+                    className="flex flex-1 items-center justify-between gap-3 pr-4 py-3 text-left">
+                    <div>
+                      <p className={`font-medium ${n.active ? 'text-slate-900' : 'text-slate-400'}`}>
+                        {n.full_name}
+                        {!n.active && <span className="ml-2 text-xs font-normal uppercase tracking-wide">inactive</span>}
+                        {n.active && !n.on_duty && <span className="ml-2 text-xs font-normal uppercase tracking-wide text-amber-600">off duty</span>}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {nurseQuals.length} service{nurseQuals.length !== 1 ? 's' : ''} · {nurseSched.length} shift{nurseSched.length !== 1 ? 's' : ''}/week
+                      </p>
+                    </div>
+                    <span className="text-xs text-slate-400">{isOpen ? 'Close' : 'Manage'}</span>
+                  </button>
+                </div>
 
                 {isOpen && (
                   <div className="border-t border-teal-100 px-4 py-4 space-y-5">
