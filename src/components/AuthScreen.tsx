@@ -106,8 +106,8 @@ export default function AuthScreen() {
 
 function RoboDoctor() {
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-6 flex justify-center sm:justify-start sm:pl-[12%]">
-      <div className="robo-doctor relative w-44 sm:w-56">
+    <div className="pointer-events-auto absolute z-10 bottom-4 right-3 flex justify-end sm:bottom-auto sm:right-[4%] sm:top-1/2 sm:-translate-y-1/2 md:right-[10%] lg:right-[16%]">
+      <div className="robo-doctor relative w-32 sm:w-44 md:w-48">
         <svg viewBox="0 0 160 170" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-2xl">
           {/* antenna */}
           <line x1="80" y1="8" x2="80" y2="24" stroke="#7bcfce" strokeWidth="3" strokeLinecap="round" />
@@ -140,6 +140,10 @@ function RoboDoctor() {
           <g className="robo-arm" transform-origin="112 92">
             <rect x="106" y="88" width="14" height="32" rx="7" fill="#0f3d42" stroke="#49b5b5" strokeWidth="2.5" />
             <circle cx="113" cy="84" r="8" fill="#49b5b5" />
+            <circle cx="113" cy="84" r="8" fill="none" stroke="#5eead4" strokeWidth="1.5" opacity="0.5">
+              <animate attributeName="r" values="8;15" dur="1.8s" repeatCount="indefinite" />
+              <animate attributeName="opacity" values="0.6;0" dur="1.8s" repeatCount="indefinite" />
+            </circle>
           </g>
           {/* legs */}
           <rect x="58" y="136" width="16" height="22" rx="8" fill="#0f3d42" stroke="#49b5b5" strokeWidth="2.5" />

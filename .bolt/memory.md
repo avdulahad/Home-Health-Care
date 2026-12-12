@@ -18,10 +18,11 @@
 
 - Deep-teal hierarchy drives all UI; both themes derive from teal shades — avoid unrelated colors.
 - Light mode uses a very pale teal site background (not white); dark mode unchanged. Theme persists via top-bar toggle.
+- Contrast rule: grey/teal body text, status chips, red alerts, and muted labels must use a bright light-teal in dark mode so card/table/panel descriptions stay readable in both themes. Apply this pattern to any new muted text.
 - Performance pattern: slider first image loads eagerly, others lazy/preloaded in background; preconnect to image host; lightweight sign-in background image. Keep new media optimized.
 - Floating "Contact the doctor" button fixed bottom-right on all screens (incl. sign-in): panel with call, email, WhatsApp options + 911 reminder.
 - Home page: image slider (4 photos, auto-rotate 5s, arrows/dots/captions), announcements panel, quick-link buttons, impact-metrics cards that count up from zero on load and expand details on tap (nurses, partner institutions, patients supported).
-- Sign-in: full-screen nurse photo with dark teal overlay + animated CSS robo-doctor (bobs, blinks, waves faster on hover, pulsing heart, rising sparks, greeting line); readable card; signed-in email shown with sign-out.
+- Sign-in: full-screen nurse photo with dark teal overlay; robo-doctor mascot positioned to the right of the login box on desktop (below-right on small screens, no overlap with form). Animation: double-shake welcome wave with pulsing ripple ring on hand, bobs, blinks, waves faster on hover, pulsing heart, rising sparks, greeting line; readable card; signed-in email shown with sign-out.
 - Admin portal: responsive workspace switcher, one section per concern (Nurse availability, Booking requests, Daily schedule, Nurse team, Care plans, Recent admin activity); modal list patterns; verified desktop/tablet/mobile.
 - About page: interactive mission + values + motto ("When care is coordinated, confidence comes home.").
 - My Bookings: visit cards with medications table and color-coded diet boxes (green eat / red avoid); friendly empty states; Reschedule and "Cancel visit" with confirmation popup.
@@ -40,6 +41,7 @@
 - Self-reschedule validates nurse availability server-side; self-cancel verified server-side, frees slot, audit-logged; cross-account mutations refused.
 - Favicon served as the provided teal heart-pulse logo.
 - Testing via real app/API paths or direct SQL; test data cleaned up afterward.
+- Dark-mode text contrast fix applied and verified (typecheck + build pass); light-mode contrast tweaks pending review.
 
 ## Open questions & assumptions
 
@@ -55,3 +57,4 @@
 - Impact-metrics numbers are display data — source of truth (seeded vs. computed) not yet defined.
 - Home slider uses stock photos; clinic-specific imagery undecided.
 - Theme persistence mechanism (localStorage vs. server pref) not finalized.
+- Possible remaining faint text blocks in light mode not yet audited.

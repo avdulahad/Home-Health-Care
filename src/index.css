@@ -89,6 +89,29 @@ html.dark .btn-ghost:hover {
   color: #fff;
 }
 
+html.dark .text-slate-400,
+html.dark .text-slate-500,
+html.dark .text-slate-600,
+html.dark .text-slate-700,
+html.dark .text-slate-800,
+html.dark .text-slate-900 {
+  color: #b7e1df;
+}
+
+html.dark .text-teal-300,
+html.dark .text-teal-400 {
+  color: #7ee8e0;
+}
+
+html.dark .text-red-700,
+html.dark .text-red-800 {
+  color: #fda4a4;
+}
+
+html.dark .text-red-500 {
+  color: #f87171;
+}
+
 /* Robo doctor (sign-in screen) */
 @keyframes robo-float {
   0%, 100% { transform: translateY(0); }
@@ -99,9 +122,11 @@ html.dark .btn-ghost:hover {
   95% { transform: scaleY(0.08); }
 }
 @keyframes robo-wave {
-  0%, 55%, 100% { transform: rotate(8deg); }
-  15%, 35% { transform: rotate(78deg); }
-  25% { transform: rotate(40deg); }
+  0%, 50%, 100% { transform: rotate(10deg); }
+  10% { transform: rotate(85deg); }
+  20% { transform: rotate(45deg); }
+  30% { transform: rotate(85deg); }
+  40% { transform: rotate(50deg); }
 }
 @keyframes robo-heartbeat {
   0%, 100% { transform: scale(1); }
