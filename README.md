@@ -4,6 +4,7 @@ CareSync is a full-stack home healthcare scheduling, clinical communication, and
 Table of Contents
 Key Features
 Architecture & Data Flow
+AI Technologies Used
 Tech Stack & Project Structure
 Getting Started
 Environment Variables
@@ -52,7 +53,17 @@ Diagram
 Mermaid diagram
 Zero-Blocker Local Mode: If VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY are omitted or unreachable, src/lib/supabase.ts seamlessly falls back to src/lib/mockSupabase.ts, a localStorage-persisted store pre-seeded with services, 8 nurses, weekly shifts, sample schedules, and announcements.
 Default Doctor Access Code (Local Mode): CARESYNC-DOCTOR (unlocks the Admin workspace from DoctorGate).
-3. Tech Stack & Project Structure
+3. AI Technologies Used
+All AI features run server-side inside server.ts using Google Gemini (gemini-4-hydrogen) via the official @google/genai TypeScript SDK (your GEMINI_API_KEY never reaches the browser).
+Feature	Endpoint	AI Technology & Pattern	What It Does
+AI Prescription & Medical Report Reader	POST /api/read-medical-document	Multimodal Document & Vision OCR (inlineData) + Structured JSON Schema (responseSchema)	Reads uploaded PDF, JPG, JPEG, and PNG files in memory for OCR transcription, plain-language explanation, medical glossary translation, editable medicine tables, lab findings, and follow-up date detection.
+AI Care Chat Assistant	POST /api/chat	Server-Sent Events (SSE) Streaming (generateContentStream) + Context Grounding	Streams real-time answers grounded in CareSync's nursing services, the patient's active bookings, and doctor-provided medications and diet plans.
+Bilingual Symptom Assessment	POST /api/symptom-assessment	Structured JSON Schema (responseSchema) + Multilingual Prompting (en / ur)	Guides patients in English or Urdu through symptom intake, urgency tiers, clarifying questions, and next-step care options.
+Safety & Clinical Guardrails
+System-Instruction Guardrails: Every AI endpoint enforces strict clinical rules prohibiting diagnoses or medication/dosage prescriptions.
+No-Guessing OCR Policy: Blurry, cut-off, or ambiguous text in uploaded documents is explicitly flagged as Uncertain / Unclear instead of fabricated.
+Emergency Red-Flag Escalation: High-risk symptoms trigger immediate 911 / 1122 emergency care instructions.
+4. Tech Stack & Project Structure
 Frontend: React 18, TypeScript, Vite 7, Tailwind CSS 3, Lucide React
 Backend: Node.js 22, Express 5 (server.ts), @google/genai, nodemailer, tsx
 Database & Auth: Supabase (@supabase/supabase-js) with automatic local fallback
@@ -89,7 +100,7 @@ Text
         ├── NurseManager.tsx          # Nurse roster, schedules & leave management
         ├── PatientBooking.tsx        # 4-step nurse visit booking flow
         └── SymptomAssessment.tsx     # Bilingual guided symptom assessment
-4. Getting Started
+5. Getting Started
 Prerequisites
 Node.js 20+ (Node 22 recommended)
 A Google Gemini API key from Google AI Studio
@@ -105,7 +116,7 @@ Production Build & Start
 Bash
 npm run build
 NODE_ENV=production npm start
-5. Environment Variables
+6. Environment Variables
 Never commit .env files or secrets to version control. Configure secrets in .env locally or in Settings > Secrets when deploying.
 Variable	Required	Default	Description
 GEMINI_API_KEY	Yes (for AI features)	—	Server-side key for Care Chat, Symptom Assessment, and Report Reader
@@ -119,19 +130,19 @@ SMTP_PASS	No	—	SMTP password or Gmail App Password
 SMTP_FROM	No	CareSync <noreply@caresync.health>	Sender display name and address
 VITE_SUPABASE_URL	No	(local fallback)	Supabase project URL (https://<ref>.supabase.co)
 VITE_SUPABASE_ANON_KEY	No	(local fallback)	Supabase public anon key
-6. Server API Reference
+7. Server API Reference
 Method	Endpoint	Purpose
 POST	/api/symptom-assessment	Bilingual (en / ur) guided symptom triage returning structured JSON guidance
 POST	/api/chat	SSE streaming AI assistant grounded in CareSync services and patient care context
 POST	/api/read-medical-document	Validates PDF/JPG/PNG uploads and extracts OCR text, summary, medicines, labs & follow-ups
 POST	/api/notifications/appointment	Dispatches idempotent nurse and patient emails for booking lifecycle events
 GET	/api/notifications/log	Returns recent server-side email delivery statuses and previews
-7. Security, Privacy & Clinical Safety
+8. Security, Privacy & Clinical Safety
 Server-Only Secrets: GEMINI_API_KEY and SMTP credentials stay strictly inside server.ts and are never exposed to client bundles.
 Strict Upload Validation: Uploaded documents are checked for file extension, MIME type, 10 MB max size, and binary file magic bytes (%PDF-, JPEG, PNG) in memory without writing files to disk.
 Privacy by Default: Medical documents and prescriptions are never attached to nurse notification emails; nurses can view reports in the dashboard only when the patient explicitly grants consent.
 Clinical Guardrails: AI Symptom Assessment, Care Chat, and Report Reader never diagnose diseases, prescribe medications, or guess illegible prescription details—they highlight uncertain fields and instruct patients to consult a licensed doctor/pharmacist or call 911 for emergencies.
-8. Available Scripts
+9. Available Scripts
 Command	Description
 npm run dev	Starts the Express + Vite full-stack dev server on port 3000
 npm run build	Builds the production React bundle into dist/
